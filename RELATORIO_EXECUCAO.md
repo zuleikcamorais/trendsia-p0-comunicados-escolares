@@ -2,7 +2,7 @@
 
 Zuleica Morais Firmino · TrendsIA · 07/12/2026
 
-**Versão de revisão.** Os testes com resposta simulada foram executados. O teste com o modelo institucional e a publicação da versão avaliada estão pendentes.
+**Versão de revisão.** Os testes locais passaram. O contêiner foi implantado no Devel, e a tentativa de conexão ao modelo institucional falhou na validação TLS.
 
 ## Problema e público
 
@@ -31,11 +31,12 @@ Equipes gestoras precisam identificar tarefas em comunicados escritos em texto l
 | Prazo ausente | Segunda ação da amostra sem o campo prazo | Preencher com “Não informado”. | Teste aprovado no Colab. |
 | Resposta inválida | Texto que não pode ser lido como JSON | Sinalizar resposta inválida. | Teste aprovado no Colab. |
 | Entrada vazia | Arquivo de texto vazio | Encerrar com mensagem de erro antes de chamar o modelo. | Teste aprovado no Colab. |
-| Integração real | Comunicado fictício enviado ao modelo institucional | Obter resposta real e conferir a extração com a fonte. | Pendente. |
+| Requisição REST simulada | Resposta HTTP simulada no teste local | Montar a requisição e ler o conteúdo da resposta. | Teste aprovado localmente. |
+| Integração no Devel | Tentativa de chamada ao modelo institucional com comunicado fictício | Obter resposta real e conferir a extração com a fonte. | O contêiner iniciou, mas a verificação do certificado TLS bloqueou a chamada. O erro se repetiu após reiniciar. |
 
 ## Limitações
 
-O teste simulado verifica tratamento de entrada, estrutura da resposta e mensagens de erro. A precisão da extração e a compatibilidade com o Devel ainda precisam ser verificadas. A revisão humana permanece necessária para confirmar as ações, os responsáveis e os prazos contra o comunicado original.
+O teste simulado verifica tratamento de entrada, estrutura da resposta e mensagens de erro. No Devel, o log identificou uma falha de validação TLS. Foi solicitado ao suporte o certificado ou caminho oficial da autoridade interna. A precisão da extração pelo modelo real continua sem evidência. A revisão humana permanece necessária para confirmar as ações, os responsáveis e os prazos contra o comunicado original.
 
 ## Uso de IA no desenvolvimento
 
