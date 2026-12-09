@@ -1,8 +1,8 @@
 # Relatório de execução — P0: Comunicados escolares
 
-Zuleica Morais Firmino · TrendsIA · 07/12/2026
+Zuleica Morais Firmino · TrendsIA · 08/12/2026
 
-**Versão de revisão.** Os testes locais passaram. O contêiner foi implantado no Devel, e a tentativa de conexão ao modelo institucional falhou na validação TLS.
+**Resultado.** O modelo institucional respondeu no Devel a um comunicado fictício e a saída coincidiu com as duas ações esperadas. A execução de diagnóstico usou uma exceção pontual de verificação do certificado.
 
 ## Problema e público
 
@@ -11,8 +11,8 @@ Equipes gestoras precisam identificar tarefas em comunicados escritos em texto l
 ## Evolução
 
 - **Básico.** O problema foi delimitado e registrado no GitHub com uma entrada fictícia e a saída esperada. O primeiro fluxo em Python lê texto UTF-8 e formata a resposta em JSON.
-- **Intermediário.** O código de revisão inclui um cliente REST configurável e valida os campos da resposta. A chamada real ao Devel ainda precisa ser executada no ambiente autorizado.
-- **Avançado.** O notebook executa testes da lógica sem modelo. As tags dos níveis, a integração por pull request e a versão final ainda precisam ser publicadas.
+- **Intermediário.** O cliente REST configura o acesso e trata falhas de entrada, credencial, comunicação e resposta.
+- **Avançado.** A versão inclui testes locais independentes do modelo, configuração do limite de tokens e registros simples de execução. A demonstração e a suíte local foram conferidas em uma cópia limpa.
 
 ## Decisões técnicas
 
@@ -32,15 +32,25 @@ Equipes gestoras precisam identificar tarefas em comunicados escritos em texto l
 | Resposta inválida | Texto que não pode ser lido como JSON | Sinalizar resposta inválida. | Teste aprovado no Colab. |
 | Entrada vazia | Arquivo de texto vazio | Encerrar com mensagem de erro antes de chamar o modelo. | Teste aprovado no Colab. |
 | Requisição REST simulada | Resposta HTTP simulada no teste local | Montar a requisição e ler o conteúdo da resposta. | Teste aprovado localmente. |
-| Integração no Devel | Tentativa de chamada ao modelo institucional com comunicado fictício | Obter resposta real e conferir a extração com a fonte. | O contêiner iniciou, mas a verificação do certificado TLS bloqueou a chamada. O erro se repetiu após reiniciar. |
+| Autenticação simulada | Chave obrigatória ausente e rejeição HTTP 401 simulada | Explicar a falha sem expor credenciais. | Dois testes locais aprovados. |
+| Integração no Devel | Uma chamada real ao modelo institucional com comunicado fictício | Duas ações, responsáveis corretos e preservação do prazo ausente. | Aprovado no contêiner 379 em 08/12/2026 às 22h17 (Brasília). |
+
+| Ação retornada pelo modelo | Responsável | Prazo |
+| --- | --- | --- |
+| Atualizar o inventário de tablets | secretaria | 30/11/2026 |
+| Avisar os professores sobre a atualização | coordenação | Não informado |
 
 ## Limitações
 
-O teste simulado verifica tratamento de entrada, estrutura da resposta e mensagens de erro. No Devel, o log identificou uma falha de validação TLS. Foi solicitado ao suporte o certificado ou caminho oficial da autoridade interna. A precisão da extração pelo modelo real continua sem evidência. A revisão humana permanece necessária para confirmar as ações, os responsáveis e os prazos contra o comunicado original.
+A tentativa inicial no Devel falhou porque o contêiner não conseguia validar o certificado do servidor. Conforme a orientação do suporte e do fórum, o diagnóstico fez uma única chamada HTTPS sem verificar o certificado, com dados fictícios e sem credenciais. A conexão ficou criptografada sem confirmação da identidade do servidor. O cliente publicado segue com verificação ativa por padrão. A validação com o certificado oficial segue pendente no chamado IT-13.
+
+A integração foi observada em um comunicado. É necessário testar mais entradas para avaliar a qualidade da extração. A equipe gestora deve conferir ações, responsáveis e prazos com o comunicado original.
+
+[Logs do diagnóstico no Devel](https://devel-llm.eastus.cloudapp.azure.com/container/379/logs/) · [Orientação e devolutiva no fórum](https://ead.hardware.org.br/mod/forum/discuss.php?d=1265#p2809)
 
 ## Uso de IA no desenvolvimento
 
-O ChatGPT auxiliou na implementação do protótipo, na montagem do notebook, na preparação dos testes e neste relatório. O caso de uso e o exemplo vieram do trabalho já registrado. A verificação consistiu em rodar a demonstração e os testes locais e conferir o resultado exibido no Colab. A validação da chamada real permanece pendente.
+O ChatGPT auxiliou na implementação do protótipo, na montagem do notebook, na preparação dos testes e neste relatório. O caso de uso e o exemplo vieram do trabalho já registrado. A verificação consistiu em rodar a demonstração e os testes locais e conferir o resultado exibido no Colab. O teste real no Devel foi conferido nos logs e comparado com a entrada fictícia. As orientações do fórum e do suporte embasaram a exceção aplicada ao diagnóstico.
 
 ## Reflexão
 

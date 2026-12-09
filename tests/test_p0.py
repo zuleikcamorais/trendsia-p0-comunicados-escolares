@@ -41,12 +41,13 @@ class TestesP0(unittest.TestCase):
     def test_chamada_rest_simulada(self):
         extracao = '{"acoes": []}'
         corpo = {"choices": [{"message": {"content": extracao}}]}
-        with patch.dict(os.environ, CONFIGURACAO, clear=True):
+        with patch.dict(os.environ, {**CONFIGURACAO, "P0_LLM_MAX_TOKENS": "512"}, clear=True):
             with patch("p0.urlopen", return_value=io.BytesIO(json.dumps(corpo).encode())) as abrir:
                 resposta = consultar_llm("Comunicado fictício")
         self.assertEqual(resposta, extracao)
         requisicao = json.loads(abrir.call_args.args[0].data)
         self.assertEqual(requisicao["messages"][1]["content"], "Comunicado fictício")
+        self.assertEqual(requisicao["max_tokens"], 512)
 
     def test_credencial_ausente(self):
         configuracao = {**CONFIGURACAO, "P0_LLM_EXIGE_CHAVE": "1"}

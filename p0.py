@@ -43,6 +43,15 @@ def consultar_llm(comunicado):
             {"role": "user", "content": comunicado},
         ],
     }
+    limite = os.environ.get("P0_LLM_MAX_TOKENS")
+    if limite:
+        try:
+            max_tokens = int(limite)
+        except ValueError as erro:
+            raise ValueError("P0_LLM_MAX_TOKENS deve ser um inteiro positivo.") from erro
+        if max_tokens < 1:
+            raise ValueError("P0_LLM_MAX_TOKENS deve ser um inteiro positivo.")
+        corpo["max_tokens"] = max_tokens
     pedido = Request(url, data=json.dumps(corpo).encode(), headers=headers, method="POST")
     try:
         with urlopen(pedido, timeout=60) as resposta:
@@ -103,10 +112,12 @@ def main():
         if args.demo:
             resposta = (EXEMPLOS / "resposta_simulada.json").read_text(encoding="utf-8")
             print("Demonstração local com resposta simulada", file=sys.stderr)
-            print(comunicado, file=sys.stderr)
         else:
+            print("Consultando o modelo configurado", file=sys.stderr)
             resposta = consultar_llm(comunicado)
-        print(json.dumps({"acoes": validar_acoes(resposta)}, ensure_ascii=False, indent=2))
+        acoes = validar_acoes(resposta)
+        print(f"Validação concluída. Ações extraídas: {len(acoes)}.", file=sys.stderr)
+        print(json.dumps({"acoes": acoes}, ensure_ascii=False, indent=2))
     except (OSError, ValueError) as erro:
         print(f"Erro: {erro}", file=sys.stderr)
         return 1
