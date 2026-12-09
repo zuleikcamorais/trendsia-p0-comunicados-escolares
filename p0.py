@@ -29,6 +29,8 @@ def consultar_llm(comunicado):
 
     headers = {"Content-Type": "application/json"}
     chave = os.environ.get("P0_LLM_API_KEY")
+    if os.environ.get("P0_LLM_EXIGE_CHAVE") == "1" and not (chave and chave.strip()):
+        raise ValueError("Credencial ausente. Configure P0_LLM_API_KEY.")
     if chave:
         if not url.startswith("https://"):
             raise ValueError("Use HTTPS ao configurar uma chave de API.")
@@ -50,6 +52,10 @@ def consultar_llm(comunicado):
             raise TypeError("Resposta sem conteúdo textual")
         return conteudo
     except HTTPError as erro:
+        if erro.code == 401:
+            raise ValueError("Credencial inválida ou rejeitada pelo modelo.") from erro
+        if erro.code == 403:
+            raise ValueError("Acesso ao modelo negado. Confira as permissões da credencial.") from erro
         raise ValueError(f"O modelo respondeu com HTTP {erro.code}.") from erro
     except (URLError, TimeoutError) as erro:
         raise ValueError("Falha de conexão ou tempo esgotado na chamada ao modelo.") from erro

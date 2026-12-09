@@ -7,11 +7,13 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from p0 import consultar_llm, validar_acoes
 
 
 PROJETO = Path(__file__).resolve().parents[1]
+CONFIGURACAO = {"P0_LLM_URL": "https://example.invalid/chat", "P0_LLM_MODEL": "teste"}
 
 
 class TestesP0(unittest.TestCase):
@@ -39,13 +41,26 @@ class TestesP0(unittest.TestCase):
     def test_chamada_rest_simulada(self):
         extracao = '{"acoes": []}'
         corpo = {"choices": [{"message": {"content": extracao}}]}
-        configuracao = {"P0_LLM_URL": "https://example.invalid/chat", "P0_LLM_MODEL": "teste"}
-        with patch.dict(os.environ, configuracao, clear=True):
+        with patch.dict(os.environ, CONFIGURACAO, clear=True):
             with patch("p0.urlopen", return_value=io.BytesIO(json.dumps(corpo).encode())) as abrir:
                 resposta = consultar_llm("Comunicado fictício")
         self.assertEqual(resposta, extracao)
         requisicao = json.loads(abrir.call_args.args[0].data)
         self.assertEqual(requisicao["messages"][1]["content"], "Comunicado fictício")
+
+    def test_credencial_ausente(self):
+        configuracao = {**CONFIGURACAO, "P0_LLM_EXIGE_CHAVE": "1"}
+        with patch.dict(os.environ, configuracao, clear=True), patch("p0.urlopen") as abrir:
+            with self.assertRaisesRegex(ValueError, "Credencial ausente"):
+                consultar_llm("Comunicado fictício")
+        abrir.assert_not_called()
+
+    def test_credencial_invalida_simulada(self):
+        configuracao = {**CONFIGURACAO, "P0_LLM_API_KEY": "credencial-ficticia"}
+        rejeicao = HTTPError(CONFIGURACAO["P0_LLM_URL"], 401, "Unauthorized", {}, None)
+        with patch.dict(os.environ, configuracao, clear=True), patch("p0.urlopen", side_effect=rejeicao):
+            with self.assertRaisesRegex(ValueError, "Credencial inválida"):
+                consultar_llm("Comunicado fictício")
 
 
 if __name__ == "__main__":
