@@ -1,0 +1,13 @@
+{
+  "acoes": [
+    {
+      "acao": "Atualizar o inventário de tablets",
+      "responsavel": "Secretaria",
+      "prazo": "30/11/2026"
+    },
+    {
+      "acao": "Avisar os professores sobre a atualização",
+      "responsavel": "Coordenação"
+    }
+  ]
+}
